@@ -6,6 +6,7 @@ import { ArrowUp, Check, ChevronDown, Loader2, Palette, SlidersHorizontal, Spark
 import Link, { useRouter } from '@/i18n/navigation'
 import { useI18n } from '@/i18n/I18nProvider'
 import { localeDisplayName, locales, type Locale } from '@/i18n/config'
+import StoryThemePicker from '@/components/StoryThemePicker'
 import CustomSelect from '@/components/CustomSelect'
 import { useCreationAuth } from '../useCreationAuth'
 
@@ -261,6 +262,7 @@ function DramaCreatorForm({ draftReady }: { draftReady: boolean }) {
                                     options={locales.map(value => ({ value, label: localeDisplayName(locale, value) }))}
                                 />
                             </div>
+                            <StoryThemePicker value={form.appealTags} onChange={appealTags => setForm(current => ({ ...current, appealTags }))} />
                             <p className={styles.help}>{t('用于生成大纲、小说正文、剧本、对白和分镜文字；之后切换页面语言不会翻译已有创作内容。')}</p>
                         </div>
                     </DramaSettingsDialog>

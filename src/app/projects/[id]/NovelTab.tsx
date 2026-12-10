@@ -1,5 +1,8 @@
 'use client'
 
+import StoryThemePicker from '@/components/StoryThemePicker'
+import ImportedReadingEditor from '@/components/ImportedReadingEditor'
+
 import { getProjectContentWorkflow } from '@/lib/project-content-workflow'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -1925,6 +1928,7 @@ export default function NovelTab({ project: projectSummary, onRefetch, onProject
                                         <div className="text-xs text-gray-400">爽点 / 辅类型标签</div>
                                         <div className="text-[10px] text-gray-500">可多选</div>
                                     </div>
+                                    <StoryThemePicker value={setup.appealTags ?? []} onChange={appealTags => setSetup({ ...setup, appealTags })} />
                                     <div className="flex flex-wrap gap-1.5">
                                         {APPEAL_OPTIONS.map(tag => {
                                             const active = setup.appealTags?.includes(tag)
@@ -2713,7 +2717,10 @@ export default function NovelTab({ project: projectSummary, onRefetch, onProject
                                     <div className="flex-1 flex flex-col min-h-0">
                                         {draft.chapterContent && <div className="mb-1 text-end text-[11px] text-gray-500">{draft.chapterContent.length} 字</div>}
                                         {hasContent || gen || queued ? (
-                                            <textarea
+                                            <ImportedReadingEditor
+                                                key={selected.id}
+                                                enabled={getProjectContentWorkflow(project).source === 'novel'}
+                                                preferenceKey={`chapter:${selected.id}`}
                                                 value={draft.chapterContent}
                                                 onChange={e => {
                                                     const next = e.target.value
@@ -3138,7 +3145,10 @@ export default function NovelTab({ project: projectSummary, onRefetch, onProject
                                                 measuredSeconds={sel.mergedVideoDurationSeconds}
                                                 hasScriptChanges={scriptDrafts[sel.id] !== undefined && scriptDrafts[sel.id] !== (sel.script ?? '')}
                                             />
-                                            <textarea
+                                            <ImportedReadingEditor
+                                                key={sel.id}
+                                                enabled={importedScript}
+                                                preferenceKey={`script:${sel.id}`}
                                                 value={scriptDrafts[sel.id] ?? sel.script ?? ''}
                                                 onChange={e => {
                                                     const next = e.target.value

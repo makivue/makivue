@@ -4,8 +4,8 @@ import AppVideo, { type AppVideoProps } from '@/components/AppVideo'
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useI18n } from '@/i18n/I18nProvider'
 import { localeDisplayName } from '@/i18n/config'
-import { clientFetch } from '@/lib/client-fetch'
-import { buildBilingualSubtitleCues, parseSubtitleCues, selectedSubtitleLanguage, subtitleTrackLanguages, type SubtitleCue, type SubtitleSource } from '@/lib/subtitle-playback'
+import { loadSubtitleCues } from '@/lib/subtitle-loader'
+import { buildBilingualSubtitleCues, selectedSubtitleLanguage, subtitleTrackLanguages, type SubtitleCue, type SubtitleSource } from '@/lib/subtitle-playback'
 import { bindNativeSubtitleCues } from '@/lib/subtitle-native-track'
 
 type Props = Omit<AppVideoProps, 'ref'> & {
@@ -52,11 +52,8 @@ export default function SubtitleVideo({ subtitles, subtitleEndpoint, videoRef, m
         }
         for (const source of sources) {
             const url = subtitleEndpoint ? `${subtitleEndpoint}&lang=${encodeURIComponent(source.lang)}` : source.url
-            void clientFetch(url, { signal: controller.signal, timeoutMs: 35_000 })
-                .then(async response => {
-                    if (!response.ok) throw new Error('subtitle-load-failed')
-                    const cues = parseSubtitleCues(await response.text())
-                    if (!cues.length) throw new Error('subtitle-empty')
+            void loadSubtitleCues(url, controller.signal)
+                .then(cues => {
                     if (controller.signal.aborted) return
                     publish(source.lang, cues)
                 })

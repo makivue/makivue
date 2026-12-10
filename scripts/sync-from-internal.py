@@ -131,6 +131,14 @@ def main():
     source_commit = git(source, "rev-parse", "--verify", (args.source_ref or "HEAD") + "^{commit}")
     if not args.source_ref and git(source, "status", "--porcelain", "--untracked-files=no"):
         raise SyncError("Commit or resolve tracked changes in the source before syncing. No exported files changed.")
+    # Release holds are private, apply even to managed files, and cannot be
+    # overridden with --include. Existing export-owned versions may stay as-is.
+    held_paths = [re.compile(pattern) for pattern in state.get('held_path_patterns', ())]
+    held_content = [re.compile(pattern.encode()) for pattern in state.get('held_content_patterns', ())]
+
+    def held(relative):
+        return any(pattern.search(relative) for pattern in held_paths)
+
     modes = {}
     if args.source_ref:
         entries = git(source, "ls-tree", "-r", "-z", source_commit).split("\0")
@@ -164,6 +172,8 @@ def main():
 
     for relative in sorted(scope):
         safe_path(destination, relative)
+        if held(relative):
+            problems.append(relative + ': selected path is on release hold')
         if relative not in tracked | set(managed) | set(protected):
             problems.append(relative + ": unknown scoped path")
     if scope and (includes | removes) - scope:
@@ -171,24 +181,24 @@ def main():
 
     for relative in sorted(includes):
         safe_path(source, relative)
-        if relative not in tracked or relative in protected or relative in excluded or forbidden(relative):
+        if held(relative) or relative not in tracked or relative in protected or relative in excluded or forbidden(relative):
             problems.append(relative + ": cannot be included without updating the reviewed local policy")
     for relative in sorted(removes):
-        if relative not in managed or relative in tracked:
+        if held(relative) or relative not in managed or relative in tracked:
             problems.append(relative + ": removal requires a managed file deleted upstream")
     for relative in sorted(tracked - set(managed) - set(protected) - excluded - includes):
-        if scope and relative not in scope:
+        if held(relative) or (scope and relative not in scope):
             continue
         pending.append(relative + ": new source file; review and use --include PATH or update exclusions")
     for relative, baseline in sorted(protected.items()):
-        if scope and relative not in scope:
+        if held(relative) or (scope and relative not in scope):
             continue
         data = source_bytes(relative)
         if data is None or digest(data) != baseline:
             pending.append(relative + ": protected export file; merge manually and update the local baseline")
 
     for relative in sorted(set(managed) | includes):
-        if scope and relative not in scope:
+        if held(relative) or (scope and relative not in scope):
             continue
         if relative in protected or relative in excluded or forbidden(relative):
             problems.append(relative + ": forbidden by export policy")
@@ -212,6 +222,8 @@ def main():
             continue
         exported = transform(data, state["replacements"])
         problems.extend(findings(relative, exported, secrets, state.get("blocked_patterns", ())))
+        if any(pattern.search(exported) for pattern in held_content):
+            problems.append(relative + ': candidate contains a feature on release hold; merge manually')
         if target.exists():
             current = target.read_bytes()
             if current != exported and (not baseline or digest(current) != baseline["exported"]):
@@ -220,6 +232,44 @@ def main():
             problems.append(relative + ": deleted locally; merge manually")
         mode = (0o755 if modes[relative] == "100755" else 0o644) if args.source_ref else original.stat().st_mode & 0o777
         updates.append((relative, data, exported, mode))
+
+    # Inspect manual edits too. Old local functionality need not be erased to
+    # hold its upstream successor. Only newly added lines are checked for held
+    # references in mixed files; the ordinary credential scan remains whole-tree.
+    if held_paths or held_content:
+        def changed_paths(*args):
+            return set(git(destination, 'diff', '--no-renames', '--name-only', '-z', *args, 'HEAD').split('\0')) - {''}
+
+        def added_lines(relative, *args):
+            patch = subprocess.check_output(['git', '-C', str(destination), '--literal-pathspecs', 'diff', '--no-ext-diff', '--no-textconv', '--no-renames', '--no-color', '-U0', *args, 'HEAD', '--', relative])
+            in_hunk = False
+            added = []
+            for line in patch.splitlines():
+                if line.startswith(b'@@ '):
+                    in_hunk = True
+                elif in_hunk and line.startswith(b'+'):
+                    added.append(line[1:])
+            return b'\n'.join(added)
+
+        changed = changed_paths()
+        staged = changed_paths('--cached')
+        new = set(git(destination, 'ls-files', '--others', '--exclude-standard', '-z').split('\0')) - {''}
+        for relative in sorted(changed | staged | new):
+            path = safe_path(destination, relative)
+            if held(relative):
+                problems.append(relative + ': local change to a path on release hold')
+            if not held_content:
+                continue
+            if path.is_file() and (relative in changed or relative in new):
+                added = path.read_bytes() if relative in new else added_lines(relative)
+                if any(pattern.search(added) for pattern in held_content):
+                    problems.append(relative + ': local change contains a feature on release hold')
+            # The next commit takes the index, even if a subsequent working
+            # tree edit removed every held line again.
+            if relative in staged:
+                added = added_lines(relative, '--cached')
+                if any(pattern.search(added) for pattern in held_content):
+                    problems.append(relative + ': staged change contains a feature on release hold')
 
     # Scan the entire publishable working tree, including export-owned edits.
     for relative in set(git(destination, "ls-files", "--cached", "--others", "--exclude-standard", "-z").split("\0")) - {""}:

@@ -1,5 +1,12 @@
 'use client'
 
+import { CreatorInspirationPanel, CreatorPromptTools } from './CreatorInspiration'
+import CreatorPromptEditor from './CreatorPromptEditor'
+import CreatorTemplateImport from './CreatorTemplateImport'
+import CreationImageScenes from '@/components/CreationImageScenes'
+import ImageTextExamples from '@/components/ImageTextExamples'
+import { appendCreatorPrompt, type CreatorInspiration } from '@/lib/creator-inspiration'
+import { getCreatorTemplate } from '@/lib/creator-template-links'
 import AppVideo from '@/components/AppVideo'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -176,6 +183,7 @@ export default function CreatorWorkspace({ mode }: { mode: Mode }) {
     const referenceVideoDurationInputs = [...(savedVideoAsset ? [{ name: `video-${savedVideoAsset.id}.mp4`, durationSeconds: savedVideoAsset.duration ?? 0 }] : []), ...referenceVideos]
     const previews = [...(savedPreview ? [{ url: savedPreview, file: null }] : []), ...uploadedPreviews]
     const searchParams = useSearchParams()
+    const template = getCreatorTemplate(searchParams.get('template') ?? '', mode)
     const requestedAssetId = searchParams.get('assetId')
     const requestedReuse = searchParams.get('reuse') === '1'
     const [resultUrl, setResultUrl] = useCreatorState(mode, 'resultUrl')
@@ -297,6 +305,16 @@ export default function CreatorWorkspace({ mode }: { mode: Mode }) {
         }
         setFiles(next)
         setReferenceError(null)
+    }
+
+    function applyTemplate(inspiration: CreatorInspiration, settings: boolean) {
+        if (composerBusy) return
+        setPrompt(inspiration.prompt)
+        if (settings) {
+            if (ratioOptions.some(option => option.value === inspiration.ratio)) setRatios([inspiration.ratio])
+            if (mode === 'video' && inspiration.duration) setDuration(String(normalizeVideoDuration(videoModel, inspiration.duration)))
+        }
+        setError(null)
     }
 
     function toggleRatio(value: AspectRatio) {
@@ -856,6 +874,7 @@ export default function CreatorWorkspace({ mode }: { mode: Mode }) {
                         }}
                     />
                 )}
+                {template && !themeMode && !mergeMode && <CreatorTemplateImport key={template.id} template={template} disabled={composerBusy} onApply={applyTemplate} />}
                 <div className={styles.workspace}>
                     <div className={styles.entry}>
                         {mergeMode ? (
@@ -1125,6 +1144,13 @@ export default function CreatorWorkspace({ mode }: { mode: Mode }) {
                                     </button>
                                 ))}
                             </div>
+                        )}
+                        {!themeMode && !mergeMode && (
+                            <>
+                                <CreatorPromptEditor key={mode} mode={mode} prompt={prompt} disabled={composerBusy} onApply={setPrompt} />
+                                <CreatorPromptTools mode={mode} prompt={prompt} disabled={composerBusy} onAppend={(instruction, exclusive) => setPrompt(current => appendCreatorPrompt(current, instruction, exclusive))} />
+                                <CreatorInspirationPanel mode={mode} disabled={composerBusy} onApply={applyTemplate} />
+                            </>
                         )}
                         {settingsPanel && (
                             <DramaSettingsDialog
@@ -1740,6 +1766,7 @@ export default function CreatorWorkspace({ mode }: { mode: Mode }) {
                     onChange={event => void uploadCover(event.target.files?.[0])}
                 />
                 {confirmDialog}
+                {mode === 'image' && <><CreationImageScenes locale={locale} /><ImageTextExamples locale={locale} /></>}
             </main>
             <SiteFooter />
         </div>

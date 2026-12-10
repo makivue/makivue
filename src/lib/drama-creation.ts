@@ -1,3 +1,4 @@
+import { GLOBAL_ANIMATION_STYLE_KEYS } from './global-animation-styles'
 import { VISUAL_STYLE_PRESETS, type VisualStylePreset } from '@/lib/novel'
 import { DEFAULT_PROJECT_GENRE } from '@/lib/project-genres'
 import { REGIONAL_STORY_GROUPS, REGIONAL_STORY_PRESETS } from '@/lib/regional-story-presets'
@@ -404,6 +405,10 @@ export const STYLE_GROUPS = (() => {
     animation.styles.push('modern-family-animation', 'science-explainer')
     assigned.add('modern-family-animation')
     assigned.add('science-explainer')
+    for (const key of GLOBAL_ANIMATION_STYLE_KEYS) {
+        if (!assigned.has(key)) illustration.styles.push(key)
+        assigned.add(key)
+    }
     // Object-led photography stays separate from character-led drama references.
     groups.push({ key: 'commercial-lifestyle', label: '商业与生活', hint: '美食、产品、广告与生活方式影像', styles: ['cooking-macro', 'product-commercial'] })
     assigned.add('cooking-macro')
@@ -437,6 +442,7 @@ export const DEFAULT_FORM = {
     title: '',
     description: '',
     genre: DEFAULT_PROJECT_GENRE,
+    appealTags: [] as string[],
     totalEpisodes: 12,
     episodeFormat: 'micro',
     videoAspectRatio: '9:16',

@@ -5,9 +5,11 @@ import { Loader2 } from 'lucide-react'
 import { getVisualStylePreviewSrc, type VisualStylePreset } from '@/lib/novel'
 import { useI18n } from '@/i18n/I18nProvider'
 import { isEditorialStylePreview } from '@/lib/style-preview'
+import { getGlobalAnimationStyle } from '@/lib/global-animation-styles'
+import { globalAnimationCopy } from '@/i18n/global-animation-copy'
 
 export default function LazyStylePreview({ style, priority, scrollRoot }: { style: VisualStylePreset; priority: boolean; scrollRoot: RefObject<HTMLDivElement | null> }) {
-    const { t } = useI18n()
+    const { t, locale } = useI18n()
     const frameRef = useRef<HTMLDivElement>(null)
     const imageRef = useRef<HTMLImageElement>(null)
     const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -16,6 +18,7 @@ export default function LazyStylePreview({ style, priority, scrollRoot }: { styl
     const [retryAttempt, setRetryAttempt] = useState(0)
     const [loadFailed, setLoadFailed] = useState(false)
     const editorial = isEditorialStylePreview(style.key)
+    const shared = getGlobalAnimationStyle(style.key)?.previewStatus === 'shared-preview'
     const canLoad = priority || shouldLoad
     const previewSrc = (() => {
         const src = getVisualStylePreviewSrc(style)
@@ -104,6 +107,14 @@ export default function LazyStylePreview({ style, priority, scrollRoot }: { styl
                     decoding="async"
                     className={`h-full w-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
                 />
+            )}
+            {shared && loaded && (
+                <span
+                    data-i18n-skip
+                    title={globalAnimationCopy[locale].sampleNote}
+                    className="absolute bottom-2 start-2 rounded bg-black/80 px-2 py-1 text-[10px] text-white">
+                    {globalAnimationCopy[locale].sample}
+                </span>
             )}
         </div>
     )

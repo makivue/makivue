@@ -172,7 +172,7 @@ describe('text model routing', () => {
     })
 
     it('labels direct-provider Gemini without exposing Google as the group name and upgrades removed IDs', () => {
-        expect(TEXT_MODEL_OPTIONS.filter(option => option.source === 'direct').map(option => option.value)).toEqual(['gpt-4o', 'gemini:gemini-3.7-flash'])
+        expect(TEXT_MODEL_OPTIONS.filter(option => option.source === 'direct').map(option => option.value)).toEqual(['gpt-4o', 'qwen:qwen4-max', 'gemini:gemini-3.7-flash'])
         expect(TEXT_MODEL_OPTIONS).not.toContainEqual(expect.objectContaining({ source: 'Google' }))
         expect(normalizeTextModel(GEMINI_FLASH_TEXT_MODEL_ID)).toBe(GEMINI_FLASH_TEXT_MODEL_ID)
         expect(normalizeTextModel('gemini:gemini-3.1-pro-preview')).toBe(GEMINI_FLASH_TEXT_MODEL_ID)

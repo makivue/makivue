@@ -22,7 +22,7 @@
 | OpenAI / 兼容供应商 | GPT-4o 文本、视频抽帧分析      | `OPENAI_API_KEY`                                          |
 | Azure OpenAI        | 文本                           | `AZURE_OPENAI_TEXT_API_KEY`、`AZURE_OPENAI_TEXT_ENDPOINT` |
 | Google Vertex AI    | Gemini、Nano Banana、Veo       | 自己的完整服务账号凭证                                    |
-| 阿里百炼 DashScope  | Qwen 图片、Wan 视频            | `DASHSCOPE_API_KEY`                                       |
+| 阿里百炼 DashScope  | Qwen 文本、图片和 Wan 视频            | `DASHSCOPE_API_KEY`                                       |
 | 火山 Ark            | Seedance 视频                  | `SEEDANCE_API_KEY`、有权限使用的模型 ID                   |
 | HiModels（可选）    | 该供应商支持的文本、图片、视频 | `HIMODELS_API_KEY`                                        |
 
@@ -74,7 +74,9 @@ NANO_BANANA_SERVICE_ACCOUNT_JSON_B64=
 DASHSCOPE_API_KEY=
 ```
 
-用于直连 Qwen 图片和 Wan 视频模型。请确认账号权限、所选模型和供应商支持的输入格式。
+Qwen4 Max 文本模型为可选直连项，默认访问百炼北京端点。可单独设置 `QWEN_TEXT_API_KEY`；默认端点也可使用 `DASHSCOPE_API_KEY`。使用法兰克福专属百炼端点时，需同时设置 `QWEN_TEXT_BASE_URL` 和对应地域的 `QWEN_TEXT_API_KEY`。不会使用其他供应商的凭证。
+
+`DASHSCOPE_API_KEY` 也用于直连 Qwen 图片和 Wan 视频模型。请确认账号权限、所选模型和供应商支持的输入格式。
 
 ### 火山 Ark / Seedance
 

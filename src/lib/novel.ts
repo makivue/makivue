@@ -1,3 +1,4 @@
+import { GLOBAL_ANIMATION_STYLE_PRESETS } from './global-animation-styles'
 import { getStylePreviewSrc } from './style-preview'
 import { buildRegionalPreviewPrompt, REGIONAL_STORY_PRESETS, regionalVisualDirection } from './regional-story-presets'
 import { isLiveActionHumanStyle, LEGACY_BEAUTY_PREFIX, LIVE_ACTION_BEAUTY_PREFIX } from './character-reference-policy'
@@ -1978,7 +1979,7 @@ const RAW_VISUAL_STYLE_PRESETS: VisualStylePreset[] = [
 ]
 
 /** Apply the registered beauty-anchor policy to hand-authored and expanded presets alike. */
-export const VISUAL_STYLE_PRESETS: VisualStylePreset[] = RAW_VISUAL_STYLE_PRESETS.map(style => ({
+export const VISUAL_STYLE_PRESETS: VisualStylePreset[] = [...RAW_VISUAL_STYLE_PRESETS, ...GLOBAL_ANIMATION_STYLE_PRESETS.filter(preset => !RAW_VISUAL_STYLE_PRESETS.some(style => style.key === preset.key))].map(style => ({
     ...style,
     imagePromptPrefix: isLiveActionHumanStyle(style)
         ? style.imagePromptPrefix.replaceAll(BEAUTY_PREFIX, LIVE_ACTION_BEAUTY_PREFIX)

@@ -25,6 +25,8 @@ type I18nValue = {
 
 const I18nContext = createContext<I18nValue | null>(null)
 const translatedNodes = new WeakMap<Node, { source: string; translated: string }>()
+// Keep bookkeeping outside DOM attributes while a streamed route is hydrating.
+const attributeTranslations = new WeakMap<Element, Map<string, { source: string; translated: string }>>()
 const translatedAttributes = ['placeholder', 'title', 'aria-label', 'alt'] as const
 const subscribeToPathLocale = () => () => undefined
 
@@ -77,14 +79,15 @@ function translateDom(root: ParentNode, locale: Locale) {
         for (const name of node.hasAttribute('data-i18n-skip-attributes') ? [] : translatedAttributes) {
             const current = node.getAttribute(name)
             if (!current) continue
-            const sourceName = `data-i18n-source-${name}`
-            const translatedName = `data-i18n-translated-${name}`
-            const previousSource = node.getAttribute(sourceName)
-            const previousTranslation = node.getAttribute(translatedName)
-            const source = previousSource && current === previousTranslation ? previousSource : current
+            let attributes = attributeTranslations.get(node)
+            if (!attributes) {
+                attributes = new Map()
+                attributeTranslations.set(node, attributes)
+            }
+            const previous = attributes.get(name)
+            const source = previous && current === previous.translated ? previous.source : current
             const next = translateMessage(locale, source)
-            node.setAttribute(sourceName, source)
-            node.setAttribute(translatedName, next)
+            attributes.set(name, { source, translated: next })
             if (current !== next) node.setAttribute(name, next)
         }
         // Textarea values are user input, so their child text must never be

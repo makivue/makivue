@@ -5,6 +5,8 @@ import { ArrowRight, Check, Clapperboard, ImagePlus, Loader2, Palette, Sparkles 
 import Link, { useRouter } from '@/i18n/navigation'
 import { useI18n } from '@/i18n/I18nProvider'
 import { localeDisplayName, locales, type Locale } from '@/i18n/config'
+import AnimeLocalExports from './AnimeLocalExports'
+import GlobalAnimationBrowser from './GlobalAnimationBrowser'
 import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
 import HomeLogoLink from '@/components/HomeLogoLink'
@@ -414,6 +416,8 @@ export default function AnimeStudio() {
                         </div>
                     </aside>
                 </div>
+                <AnimeLocalExports title={draft.title} appearance={draft.character} />
+                <GlobalAnimationBrowser value={draft.style} disabled={creating || !ready} onChange={key => update('style', key)} />
             </main>
             <SiteFooter />
         </div>

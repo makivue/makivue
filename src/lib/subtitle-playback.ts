@@ -1,5 +1,7 @@
 import { isLocale, locales, type Locale } from '@/i18n/config'
 
+import { cleanSubtitleText } from './subtitle-text'
+
 export type SubtitleSource = { lang: Locale; url: string }
 export type SubtitleCue = { start: number; end: number; text: string }
 export type SubtitleTrackLanguage = Locale | 'en-zh'
@@ -97,10 +99,7 @@ export function parseSubtitleCues(source: string): SubtitleCue[] {
             if (!timing) return []
             const start = timestampSeconds(timing[1])
             const end = timestampSeconds(timing[2])
-            const text = lines
-                .slice(timingIndex + 1)
-                .join('\n')
-                .trim()
+            const text = cleanSubtitleText(lines.slice(timingIndex + 1).join('\n'))
             return end > start && text ? [{ start, end, text }] : []
         })
         .sort((a, b) => a.start - b.start)

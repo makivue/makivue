@@ -42,6 +42,7 @@ import { parsePersonalStoryDirections, resolvePersonalStoryModes, type PersonalS
 import { jsonrepair } from 'jsonrepair'
 import { assertNanoBananaCredentialsConfigured } from './banana'
 import { chatGemini } from './gemini-text'
+import { chatQwenText, qwenTextConfig } from './qwen-text'
 import { chatHiModels, getHiModelsRuntimeConfig } from './himodels'
 
 interface ChatMessage {
@@ -77,8 +78,9 @@ export function normalizeTextModel(modelName: string | undefined | null): string
  * 解析 ModelSwitcher 写入的 modelName。带 "<provider>:" 前缀的走非 OpenAI provider；
  * 无前缀的全部按旧逻辑走 OpenAI / Azure（向后兼容）。
  */
-function resolveLLMRoute(modelName: string | undefined | null): { provider: 'openai-compat' | 'gemini'; actualModel: string } | { provider: 'himodels'; actualModel: HiModelsTextModel } {
+function resolveLLMRoute(modelName: string | undefined | null): { provider: 'openai-compat' | 'gemini' | 'qwen'; actualModel: string } | { provider: 'himodels'; actualModel: HiModelsTextModel } {
     const raw = (modelName ?? '').trim()
+    if (raw === 'qwen:qwen4-max') return { provider: 'qwen', actualModel: 'qwen4-max' }
     if (isHiModelsTextModel(raw)) {
         return { provider: 'himodels', actualModel: raw }
     }
@@ -112,6 +114,8 @@ export async function assertTextModelConfigured(modelName: string): Promise<void
     const route = resolveLLMRoute(normalizeTextModel(modelName))
     if (route.provider === 'himodels') {
         await getHiModelsRuntimeConfig()
+    } else if (route.provider === 'qwen') {
+        qwenTextConfig()
     } else if (route.provider === 'gemini') {
         assertNanoBananaCredentialsConfigured()
     } else if (!getConfig().apiKey) {
@@ -230,11 +234,11 @@ export async function chat(
     } = {}
 ): Promise<string> {
     if (options.outputTruncated) options = { ...options, maxTokens: Math.min(65_536, (options.maxTokens ?? 32_768) * 2) }
-    const config = getConfig()
-
     const requestedModel = normalizeTextModel(options.model) ?? (await getConfiguredTextModelName())
     const route = resolveLLMRoute(requestedModel)
     const onTokenUsage = options.onTokenUsage ?? options.onHiModelsUsage
+
+    if (route.provider === 'qwen') return chatQwenText(messages, { ...options, onUsage: onTokenUsage })
 
     // --- Vertex AI Gemini 分支（用 banana.ts 的服务账号鉴权，不需要 OpenAI apiKey）---
     if (route.provider === 'gemini') {
@@ -258,6 +262,7 @@ export async function chat(
         })
     }
 
+    const config = getConfig()
     // 以下走 OpenAI / Azure 路径，需要 apiKey
     if (!config?.apiKey) {
         throw new Error('OpenAI API key not configured. Set your own OPENAI_API_KEY or AZURE_OPENAI_TEXT_API_KEY in .env.')

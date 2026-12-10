@@ -51,7 +51,7 @@ describe('personal story directions', () => {
 
     it('normalizes unsupported genres and rejects duplicate directions', () => {
         const unsupported = direction('平行人生幻想', '三')
-        unsupported.genre = '纪录片'
+        unsupported.genre = '未分类的测试题材'
         const normalized = parsePersonalStoryDirections(
             JSON.stringify({
                 directions: [direction('真实克制', '一'), direction('强冲突短剧', '二'), unsupported]

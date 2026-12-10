@@ -1,5 +1,8 @@
 'use client'
 
+import { getProjectContentWorkflow } from '@/lib/project-content-workflow'
+import ImportedReadingEditor from '@/components/ImportedReadingEditor'
+
 import { useConfirmDialog } from '@/components/ConfirmDialog'
 import CreationJourney from '@/components/CreationJourney'
 import CustomSelect from '@/components/CustomSelect'
@@ -2916,7 +2919,10 @@ function EpisodeWorkspace({ projectId, episodeId }: { projectId: string; episode
                                     id="episode-script"
                                     className="px-6 py-5 flex flex-col h-full">
                                     <p className="mb-3 flex-shrink-0 text-sm text-gray-400">编辑后请先保存剧本，再切换至「分镜」生成或重新生成分镜</p>
-                                    <textarea
+                                    <ImportedReadingEditor
+                                        key={episodeId}
+                                        enabled={getProjectContentWorkflow(project).importedScript}
+                                        preferenceKey={`script:${episodeId}`}
                                         value={scriptText}
                                         onChange={e => setScriptText(e.target.value)}
                                         placeholder={`在这里编写本集剧本...\n\n格式参考：\n场景：咖啡厅 白天\n林晓薇：你终于来了。\n陈默：对不起，让你久等了。`}

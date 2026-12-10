@@ -6,6 +6,8 @@ import CreationJourney, { type CreationStage } from '@/components/CreationJourne
 import CustomSelect from '@/components/CustomSelect'
 import HomeLogoLink from '@/components/HomeLogoLink'
 import OptimizedMediaImage from '@/components/OptimizedMediaImage'
+import ProjectLanguageSettings from '@/components/ProjectLanguageSettings'
+import ReferenceUploadButton from '@/components/ReferenceUploadButton'
 import ReferenceLibraryHeader from '@/components/ReferenceLibraryHeader'
 import ReferenceThumbnail from '@/components/ReferenceThumbnail'
 import { pushToast } from '@/components/Toast'
@@ -49,6 +51,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import NovelTab, { stageIndexValue, STAGES } from './NovelTab'
 
 interface Character {
+    operationVersion: number
     id: string
     name: string
     role: string | null
@@ -90,6 +93,7 @@ const CHARACTER_IDENTITY_REFERENCE_ROLES: Array<{
 }> = [{ role: 'full_body', label: '角色参考图', shortLabel: '参考图' }]
 
 interface Scene {
+    operationVersion: number
     id: string
     name: string
     description: string | null
@@ -130,6 +134,7 @@ interface Episode {
 }
 
 interface Project {
+    contentLanguage: string | null
     sourceAnswers?: unknown
     id: string
     title: string
@@ -2019,6 +2024,8 @@ export function ProjectWorkspace({ initialTab = 'novel' }: { initialTab?: Projec
                     )}
                 </div>
 
+                <ProjectLanguageSettings key={project.id} projectId={project.id} current={project.contentLanguage} onSaved={next => setProject(current => current?.id === project.id ? { ...current, ...next } : current)} />
+
                 {/* 导航：小说 + 子阶段 + 集数 + 角色 + 场景 */}
                 <nav className="flex-1 overflow-y-auto novel-scroll p-2 text-[13px]">
                     {/* 小说分组 */}
@@ -2407,6 +2414,7 @@ export function ProjectWorkspace({ initialTab = 'novel' }: { initialTab?: Projec
                                                     </div>
                                                 )}
                                             </div>
+                                            <ReferenceUploadButton kind="characters" target={char} onSaved={fetchProject} />
                                             <button
                                                 type="button"
                                                 onClick={() => openCharacterPromptEditor(char)}
@@ -2678,6 +2686,7 @@ export function ProjectWorkspace({ initialTab = 'novel' }: { initialTab?: Projec
                                                         <ChevronRight className={`h-3.5 w-3.5 transition-transform ${descriptionExpanded ? 'rotate-90' : ''}`} />
                                                     </button>
                                                 )}
+                                                <ReferenceUploadButton kind="scenes" target={scene} onSaved={fetchProject} />
                                                 <button
                                                     type="button"
                                                     onClick={() => openScenePromptEditor(scene)}

@@ -64,6 +64,12 @@ npm run security:secrets-check
 
 维护者可先运行 `python3 scripts/sync-from-internal.py` 查看计划，解决冲突并审核后再运行 `python3 scripts/sync-from-internal.py --apply`。本地运行、模型凭证和存储相关改动由保护列表管理，不应被来源项目的业务实现覆盖。
 
+### 分批同步与发布暂缓项
+
+固定来源快照，用 `--source-ref REF --only PATH` 预览已经审过的文件；新文件还需要 `--include PATH`，确认预览后用相同参数加 `--apply`。不要因为整仓预检出现 `REVIEW` 或 `BLOCKED` 就放宽保护列表。共享页面、模型路由、翻译目录应逐段合并，不能只隐藏导航。
+
+私有同步配置可设置 `held_path_patterns`（匹配来源和导出路径的正则）和 `held_content_patterns`（匹配候选内容、工作区和暂存区新增行的正则）。暂缓路径不会自动更新，显式 `--only`、`--include` 或 `--remove` 也不能覆盖。已有开源文件无需因为暂停同步而删除。路径与关键字检查不能代替人工审核供应商地址、任务依赖、素材授权及文档中的能力承诺。
+
 ## 授权
 
 本项目采用 [MIT 许可证](LICENSE)。提交贡献时，请确认你有权提供相关代码或素材，并同意你的贡献按该许可证分发。引入第三方内容时保留其版权与许可证声明。

@@ -14,6 +14,7 @@ export const TEXT_MODEL_SOURCE_LABELS: Record<TextModelSource, string> = GENERAT
 
 export const TEXT_MODEL_OPTIONS: readonly TextModelOption[] = [
     { value: 'gpt-4o', label: 'GPT-4o', source: 'direct' },
+    { value: 'qwen:qwen4-max', label: 'Qwen4 Max', source: 'direct' },
     { value: GEMINI_FLASH_TEXT_MODEL_ID, label: 'Gemini 3.7 Flash', source: 'direct' },
     { value: 'gemini-3.7-flash', label: 'Gemini 3.7 Flash', source: 'himodels' }
 ]

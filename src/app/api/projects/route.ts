@@ -58,6 +58,10 @@ export async function POST(req: NextRequest) {
     const safeDescription = typeof description === 'string' ? description.slice(0, 20_000) : null
     const safeTotalEpisodes = Math.max(1, Number(totalEpisodes) || 1)
     const setup = parseNovelSetup(null)
+    if (body.appealTags !== undefined) {
+        if (!Array.isArray(body.appealTags) || body.appealTags.length > 12 || body.appealTags.some((tag: unknown) => typeof tag !== 'string' || !tag.trim() || tag.length > 80)) return apiError('题材标签无效')
+        setup.appealTags = [...new Set<string>(body.appealTags.map((tag: string) => tag.trim()))]
+    }
     const safeContentLanguage = normalizeContentLanguage(contentLanguage)
     const normalizedGenre = normalizeGenre(genre)
     const safeDirections = Array.isArray(directionCandidates) ? directionCandidates.slice(0, 10) : undefined

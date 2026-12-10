@@ -31,6 +31,8 @@ makivue 将故事创作、图片生成、素材管理和视频制作放进同一
 
 <a id="features"></a>
 
+[本地创作功能更新：模板、参考图上传、漫画导出与项目语言](docs/local-creator-update.md)
+
 ## 功能亮点
 
 ### 故事与项目制作

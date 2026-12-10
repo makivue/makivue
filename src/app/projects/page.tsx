@@ -1,5 +1,7 @@
 'use client'
 
+import ImportedReadingEditor from '@/components/ImportedReadingEditor'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link, { useRouter } from '@/i18n/navigation'
 import { ArrowRight, Film, Plus, Trash2, Clapperboard, Upload, Loader2, FileText, Users, Sparkles } from 'lucide-react'
@@ -677,7 +679,8 @@ export default function ProjectsPage() {
 
                                     <div className="mb-4">
                                         <label className="text-sm text-gray-400 mb-2 block">解析结果 / 剧本内容</label>
-                                        <textarea
+                                        <ImportedReadingEditor
+                                            enabled={Boolean(importFilename)}
                                             value={importText}
                                             onChange={e => {
                                                 setImportText(e.target.value)

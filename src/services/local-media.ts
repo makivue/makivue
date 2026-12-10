@@ -78,6 +78,10 @@ async function save(key: string, write: (target: string) => Promise<void>): Prom
     }
     return mediaUrl(key)
 }
+export function saveLocalMediaBytes(bytes: Buffer, subdir: string, name: string): Promise<string> {
+    if (components(name).length !== 1) throw new Error('Media filename must not contain folders')
+    return save(`${subdir}/${name}`, target => fs.writeFile(target, bytes, { mode: 0o600 }))
+}
 export async function saveLocalMediaFile(localPath: string, subdir: string, name: string, _environment?: LocalMediaEnvironment): Promise<string> {
     void _environment
 

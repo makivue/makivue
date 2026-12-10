@@ -532,6 +532,7 @@ export default function StyleLibrary({ children }: { children?: ReactNode }) {
                 <div>
                     <Check size={18} />
                     <span>{selectionLabel ? t('已选风格：{style}', { style: selectionLabel }) : t('请选择风格或题材')}</span>
+                    {selectedPreset && <Link href={`/styles/${selectedPreset.key}`}>{t('风格详情')}</Link>}
                     {selectedEntry && <small>{t(selectedEntry.kind === 'theme' ? '自定义题材' : '自定义风格')}</small>}
                 </div>
                 <button

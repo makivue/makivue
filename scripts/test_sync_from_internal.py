@@ -98,6 +98,48 @@ class ScopedSyncTests(unittest.TestCase):
             self.assertEqual((self.destination / name).read_bytes(), data)
         self.assertEqual(self.read_state(), self.initial_state)
 
+    def configure_holds(self):
+        self.initial_state.update(held_path_patterns=[r'^(managed\.txt|future-feature/)'], held_content_patterns=['UNRELEASED_FIXTURE'])
+        self.state_path.write_text(json.dumps(self.initial_state))
+
+    def test_release_hold_cannot_be_overridden_by_scoping_or_new_includes(self):
+        self.configure_holds()
+        (self.source / 'future-feature').mkdir()
+        (self.source / 'future-feature/example.ts').write_text('fixture')
+        self.commit(self.source)
+        for path in ('managed.txt', 'future-feature/example.ts'):
+            result = self.sync('--apply', '--only', path, '--include', path)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn('release hold', result.stdout)
+        self.assertFalse((self.destination / 'future-feature/example.ts').exists())
+        self.assert_unmodified()
+
+    def test_release_hold_checks_mixed_upstream_and_unrelated_local_edits(self):
+        self.configure_holds()
+        (self.source / 'unrelated.txt').write_text('link to UNRELEASED_FIXTURE')
+        self.commit(self.source)
+        self.assertIn('candidate contains a feature on release hold', self.sync('--only', 'unrelated.txt', '--apply').stdout)
+        for path in ('protected.ts', 'new-local.ts'):
+            (self.destination / path).write_text('link to UNRELEASED_FIXTURE')
+            result = self.sync('--only', 'new.txt', '--include', 'new.txt', '--apply')
+            self.assertIn(path + ': local change contains a feature on release hold', result.stdout)
+            self.assertFalse((self.destination / 'new.txt').exists())
+        self.assertEqual(self.read_state(), self.initial_state)
+
+    def test_hold_checks_index_only_changes_and_deleted_or_renamed_held_paths(self):
+        self.configure_holds()
+        path = self.destination / 'protected.ts'
+        path.write_text('UNRELEASED_FIXTURE')
+        self.git(self.destination, 'add', '--', 'protected.ts')
+        path.write_bytes(self.originals['protected.ts'])
+        (self.destination / 'managed.txt').rename(self.destination / 'renamed.txt')
+        result = self.sync('--only', 'new.txt', '--include', 'new.txt', '--apply')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('protected.ts: staged change contains a feature on release hold', result.stdout)
+        self.assertIn('managed.txt: local change to a path on release hold', result.stdout)
+        self.assertFalse((self.destination / 'new.txt').exists())
+        self.assertEqual(self.read_state(), self.initial_state)
+
     def test_scoped_preview_leaves_other_pending_paths_and_all_files_untouched(self):
         result = self.sync('--only', 'managed.txt')
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
