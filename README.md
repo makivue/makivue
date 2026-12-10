@@ -11,7 +11,7 @@
 
 One local workspace for stories, characters, scenes, storyboards, video, and subtitles.
 
-[Quick start](#quick-start) · [Features](#features) · [Interface](#interface-previews)
+[Quick start](#quick-start) · [What’s new](#whats-new) · [Features](#features) · [Interface](#interface-previews)
 
 [Website](https://makivue.com?utm_source=github) · [Model configuration](MODEL_CONFIG.md) · [Contributing](CONTRIBUTING.md)
 
@@ -25,9 +25,22 @@ makivue brings story development, image creation, asset management, and video pr
 
 **Your projects and media stay on your computer. Models use your own supplier accounts.** Records and media live in local files; generation requests go directly from the local server to your selected supplier.
 
-| 306 preset styles | 9 interface languages |
+| 351 visual styles | 9 interface languages |
 | :---: | :---: |
 | **Local JSON + media** | **Your own model accounts** |
+
+<a id="whats-new"></a>
+
+## New: prompt templates, reference uploads, and comic export
+
+| Prompt templates · Image and video | Browser export · Four-panel comic |
+| :--- | :--- |
+| [<img src="docs/screenshots/creator-templates-en.webp" width="440" alt="The six starting templates in the image workspace" />](docs/screenshots/creator-templates-en.webp) | [<img src="docs/screenshots/wind-atlas-preview.webp" width="340" alt="The Wind Atlas, an actual browser export using four bundled illustrations" />](docs/demos/wind-atlas.png) |
+| Each workspace has six templates. Preview one and apply just its text, or include supported settings. This does not start generation. | Pick local images and add captions in the anime workspace. Download a four-panel comic, a vertical strip, or a character card without a model key. |
+
+[Watch the 17-second walkthrough (silent MP4; Chinese UI)](docs/demos/local-creator-tour.mp4) · [Open the original comic (PNG)](docs/demos/wind-atlas.png) · [Step-by-step guide (Chinese)](docs/local-creator-update.md)
+
+You can also upload character and scene references, correct a project’s writing language, and browse 64 animation styles. Asking AI to rewrite or expand a draft uses your text model; previewing a template or exporting a comic does not.
 
 <a id="features"></a>
 
@@ -37,11 +50,11 @@ makivue brings story development, image creation, asset management, and video pr
 
 | Capability | What you can do |
 | --- | --- |
-| **Stories and document import** | Develop outlines and episode scripts, or import TXT, Markdown, DOCX, and PDF documents; review the detected structure before creating the project. |
-| **Characters and scenes** | Extract characters and locations, edit their details, manage reference images, and reuse assets across a project. |
+| **Stories and document import** | Generate outlines and episode scripts, or import TXT, Markdown, DOCX, or PDF. Switch between reading layout and source text without changing the manuscript. Correct the project language without translating existing text. |
+| **Characters and scenes** | Extract and edit characters and locations, or upload your own still JPG, PNG, or WebP as a reference (up to 10 MiB per image). Replacing a reference does not regenerate shots. |
 | **Storyboard editing** | Adjust shot descriptions, actions, dialogue, framing, camera motion, duration, and first/last-frame prompts. |
-| **Styles and themes** | Search **306 presets** by style group and subject category, or save custom styles and regional themes with up to three local reference images. |
-| **Anime studio** | Create an anime project or prepare character sheets, storyboard keyframes, and poster prompts, then continue in the image workspace. |
+| **Styles and themes** | Choose from 40 project genres and mix 102 story themes independently of the visual style. Browse presets or save your own style or regional theme with up to three local reference images. |
+| **Anime studio** | Start an anime project or send a character, keyframe, or poster prompt to the image workspace. From your own images, export a four-panel comic, vertical strip, reaction image, or character card (PNG or V2 JSON) in the browser. No model key is needed for export. |
 | **Production tasks** | Run batch generation, inspect progress, cancel jobs, resume interrupted supported tasks, and retry individual items manually. |
 
 ### Image and video workspaces
@@ -49,6 +62,7 @@ makivue brings story development, image creation, asset management, and video pr
 | Capability | What you can do |
 | --- | --- |
 | **Standalone image creation** | Choose a configured image model, prompt, aspect ratio, and supported reference inputs without creating a drama project. |
+| **Image and video prompt templates** | Each workspace offers six starting prompts. Apply just the text or include supported settings; neither generates media. AI rewrite and expand use your text model and return a suggestion for you to accept or discard. |
 | **Video generation** | Use text-to-video, image-to-video, reference media, native audio, and first/last frames where supported by the selected model. |
 | **Theme video planning** | Turn a travel, product, knowledge, or micro-story topic into an editable visual and audio script; choose narration or ambience before generating a model clip. |
 | **Local clip assembly** | Select **2–20 videos from the creator gallery**, reorder or remove clips, and merge up to **10 minutes** with FFmpeg. Choose an output ratio while retaining original audio and fitting frames with padding. |
@@ -85,7 +99,7 @@ After starting the local server, open these paths in your browser:
 
 ### Bundled style previews
 
-The repository includes **306 preset styles**: **278 existing model previews** with thumbnails and **28 editorial concept covers**. Concept covers illustrate a style direction rather than a generated result. All previews load from local files without a model key or remote image service.
+The **351 visual styles** use **306 bundled previews**: 278 model-generated images and 28 editorial covers. Of the 64 animation styles, 45 share a preview from the same medium. The sample illustrates the look, not the output of that specific style. Browsing is local and needs no model key.
 
 | Ink painting | Cyberpunk | Claymation | Miniature diorama |
 | :---: | :---: | :---: | :---: |
@@ -210,7 +224,7 @@ These public examples open the completed first episode on the MakiVue website:
 | OpenAI / compatible supplier | Text and reference-video frame analysis    | `OPENAI_API_KEY`, plus `OPENAI_BASE_URL` for a compatible supplier   |
 | Azure OpenAI                 | Text                                       | `AZURE_OPENAI_TEXT_API_KEY` and `AZURE_OPENAI_TEXT_ENDPOINT`         |
 | Google Vertex AI             | Gemini text, Nano Banana images, Veo video | Your service account file or `NANO_BANANA_SERVICE_ACCOUNT_JSON_B64`  |
-| Alibaba DashScope            | Qwen images and Wan video                  | `DASHSCOPE_API_KEY`                                                  |
+| Alibaba DashScope | Qwen4 Max text, Qwen images, Wan video | `DASHSCOPE_API_KEY`; for text you can use a separate `QWEN_TEXT_API_KEY` ([configuration](MODEL_CONFIG.md#dashscope)) |
 | Volcengine Ark               | Seedance video                             | `SEEDANCE_API_KEY` and model configuration available to your account |
 | HiModels, optional           | Supported text, image, and video models    | `HIMODELS_API_KEY`                                                   |
 

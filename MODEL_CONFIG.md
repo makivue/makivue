@@ -11,7 +11,7 @@
 3. 运行 `npm run models:check` 查看配置状态。
 4. 启动或重启服务，在“模型设置”与创作页面选择对应模型。
 
-检查命令不会调用模型或打印密钥，也不会验证余额、模型权限和供应商可用性。它显示所有支持的配置项；未启用的可选供应商不影响启动。
+检查命令不会调用模型或打印密钥，也不会验证余额、模型权限和供应商可用性。它只检查脚本列出的环境变量；未配置其他供应商不影响启动。
 
 页面只保存模型选择和生成偏好。凭证放在本机 `.env`、注入的环境变量或外部凭证文件中，不应使用 `NEXT_PUBLIC_*` 保存密钥。
 
@@ -22,7 +22,7 @@
 | OpenAI / 兼容供应商 | GPT-4o 文本、视频抽帧分析      | `OPENAI_API_KEY`                                          |
 | Azure OpenAI        | 文本                           | `AZURE_OPENAI_TEXT_API_KEY`、`AZURE_OPENAI_TEXT_ENDPOINT` |
 | Google Vertex AI    | Gemini、Nano Banana、Veo       | 自己的完整服务账号凭证                                    |
-| 阿里百炼 DashScope  | Qwen 文本、图片和 Wan 视频            | `DASHSCOPE_API_KEY`                                       |
+| 阿里百炼 DashScope  | Qwen4 Max 文本、Qwen 图片、Wan 视频 | 文本可用 `QWEN_TEXT_API_KEY`；图片和视频用 `DASHSCOPE_API_KEY` |
 | 火山 Ark            | Seedance 视频                  | `SEEDANCE_API_KEY`、有权限使用的模型 ID                   |
 | HiModels（可选）    | 该供应商支持的文本、图片、视频 | `HIMODELS_API_KEY`                                        |
 
@@ -68,15 +68,21 @@ NANO_BANANA_SERVICE_ACCOUNT_JSON_B64=
 
 将自己的完整服务账号 JSON 编码为单行 Base64 后填写。Base64 不是加密，应与原始私钥同样保护。
 
+<a id="dashscope"></a>
+
 ### 阿里百炼 DashScope
 
-```dotenv
-DASHSCOPE_API_KEY=
-```
+按用途填写本机 `.env`，不必同时配置三个变量：
 
-Qwen4 Max 文本模型为可选直连项，默认访问百炼北京端点。可单独设置 `QWEN_TEXT_API_KEY`；默认端点也可使用 `DASHSCOPE_API_KEY`。使用法兰克福专属百炼端点时，需同时设置 `QWEN_TEXT_BASE_URL` 和对应地域的 `QWEN_TEXT_API_KEY`。不会使用其他供应商的凭证。
+| 使用场景 | 配置方式 |
+| --- | --- |
+| Qwen4 Max 文本（默认北京端点） | 优先读取 `QWEN_TEXT_API_KEY`；未填写时使用 `DASHSCOPE_API_KEY`。`QWEN_TEXT_BASE_URL` 留空即可。 |
+| Qwen4 Max 文本（法兰克福专属端点） | `QWEN_TEXT_BASE_URL` 填百炼为该账号提供的当地 HTTPS 端点，同时填写对应地域的 `QWEN_TEXT_API_KEY`。这里不回退到通用密钥。 |
+| Qwen 图片、Wan 视频 | 读取 `DASHSCOPE_API_KEY`，不能用文本专用变量替代。 |
 
-`DASHSCOPE_API_KEY` 也用于直连 Qwen 图片和 Wan 视频模型。请确认账号权限、所选模型和供应商支持的输入格式。
+重启服务后，在模型设置中选择 **Qwen4 Max** 作为文本模型。填写密钥不会自动切换默认模型。「AI 改写 / 扩写」使用当前选择的文本模型；套用静态模板不需要密钥。
+
+`npm run models:check` 的 DashScope 一项只检查 `DASHSCOPE_API_KEY`。如果只配置了文本专用密钥，该项仍可能显示「未启用」，不能据此判断文本模型是否可用。检查不会验证模型权限、余额或地域是否匹配。
 
 ### 火山 Ark / Seedance
 

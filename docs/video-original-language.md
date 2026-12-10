@@ -1,16 +1,17 @@
 # Video original language
 
-The video original language is a global developer setting shared by every project. It controls newly generated spoken dialogue, native-video audio prompts, and subtitle source language.
+The video original language is a local workspace preference shared by all projects. It controls newly generated spoken dialogue, native-video audio prompts, and subtitle source language.
 
 ## Configuration
 
 - Use **Settings → Video original language** as the primary configuration entry.
 - Use the compact **中文 / EN** control in the episode storyboard header for quick switching.
 - Supported values are `zh` and `en`; the default is `zh`.
-- The database value is stored in the existing `ai_service_config` table with `provider = 'video_language'` and `model_name = 'zh' | 'en'`.
-- `VIDEO_LANGUAGE=zh|en` is an environment fallback. A database value takes precedence.
+- The preference is saved in `LOCAL_DATA_DIR/workspace.json`. When no preference has been saved, the app reads `VIDEO_LANGUAGE` (set it to `zh` or `en`); without either, it uses `zh`.
 
-No database migration or new column is required.
+## Project language is a separate setting
+
+Use **Project language** in the project sidebar to correct the language of that project’s creative content. This does not translate existing text or change the workspace’s spoken-language preference. Conversely, changing the video original language does not edit the manuscript or re-render existing clips.
 
 ## Runtime behavior
 

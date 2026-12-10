@@ -11,7 +11,7 @@
 
 Un atelier local pour les histoires, personnages, décors, storyboards, vidéos et sous-titres.
 
-[Démarrage rapide](#quick-start) · [Fonctionnalités](#features) · [Interface](#interface-previews)
+[Démarrage rapide](#quick-start) · [Nouveautés](#whats-new) · [Fonctionnalités](#features) · [Interface](#interface-previews)
 
 [Site officiel](https://makivue.com?utm_source=github) · [Configuration des modèles](MODEL_CONFIG.md) · [Contribuer](CONTRIBUTING.md)
 
@@ -25,9 +25,22 @@ makivue réunit l’écriture, la création d’images, la gestion des ressource
 
 **Vos projets et vos médias restent sur votre ordinateur. Les modèles utilisent vos propres comptes fournisseurs.** Les données sont enregistrées dans des fichiers locaux ; le serveur local envoie les demandes de génération directement au fournisseur choisi.
 
-| 306 styles prédéfinis | 9 langues d’interface |
+| 351 styles visuels | 9 langues d’interface |
 | :---: | :---: |
 | **JSON et médias locaux** | **Vos comptes fournisseurs** |
+
+<a id="whats-new"></a>
+
+## Nouveautés : modèles de consigne, images de référence et export BD
+
+| Consignes pour images et vidéos | Export du navigateur · BD en quatre cases |
+| :--- | :--- |
+| [<img src="docs/screenshots/creator-templates-fr.webp" width="440" alt="Les six exemples de consigne de l’atelier d’images" />](docs/screenshots/creator-templates-fr.webp) | [<img src="docs/screenshots/wind-atlas-preview.webp" width="340" alt="The Wind Atlas, une BD exportée à partir de quatre illustrations du dépôt" />](docs/demos/wind-atlas.png) |
+| Chaque atelier propose six exemples. Reprenez le texte seul ou appliquez aussi les réglages compatibles, sans lancer de génération. | Choisissez vos images, ajoutez des légendes et téléchargez une BD en quatre cases, une bande verticale ou une fiche de personnage. Aucune clé de modèle n’est nécessaire. |
+
+[Voir la démo de 17 secondes (MP4 sans son, interface en chinois)](docs/demos/local-creator-tour.mp4) · [Ouvrir la BD originale (PNG)](docs/demos/wind-atlas.png) · [Guide pratique (en chinois)](docs/local-creator-update.md)
+
+Vous pouvez aussi importer les références des personnages et des décors, corriger la langue d’écriture du projet et parcourir 64 styles d’animation. La réécriture ou l’enrichissement d’un brouillon par IA fait appel à votre modèle de texte. La consultation des exemples et l’export de la BD ne le sollicitent pas.
 
 <a id="features"></a>
 
@@ -37,11 +50,11 @@ makivue réunit l’écriture, la création d’images, la gestion des ressource
 
 | Fonction | Possibilités |
 | --- | --- |
-| **Histoires et import de documents** | Créer un plan narratif et des scénarios par épisode, ou importer des fichiers TXT, Markdown, DOCX et PDF ; vérifier la structure détectée avant de créer le projet. |
-| **Personnages et décors** | Extraire les personnages et les lieux, modifier leurs détails, gérer les images de référence et réutiliser les ressources du projet. |
+| **Histoires et import de documents** | Créer un plan et des scénarios par épisode, ou importer un fichier TXT, Markdown, DOCX ou PDF. Passer du texte source au mode lecture sans modifier le manuscrit. Corriger la langue du projet sans traduire le texte existant. |
+| **Personnages et décors** | Extraire et modifier les personnages et les lieux, ou importer une image fixe JPG, PNG ou WebP comme référence (10 Mio maximum par image). Le remplacement d’une référence ne régénère pas les plans. |
 | **Édition du storyboard** | Modifier descriptions, actions, dialogues, cadrage, caméra, durée et consignes pour les images de début et de fin. |
-| **Styles et thèmes régionaux** | Rechercher parmi **306 styles** par groupe et catégorie, ou enregistrer un style ou thème personnel avec jusqu’à trois références locales. |
-| **Studio anime** | Créer un projet anime ou préparer des consignes pour une fiche de personnage, une image clé ou une affiche, puis poursuivre dans l’atelier d’images. |
+| **Styles et thèmes régionaux** | Choisir parmi 40 genres et combiner des thèmes parmi les 102 proposés, indépendamment du style visuel. Parcourir les styles ou enregistrer un style ou un thème personnel avec trois références locales au maximum. |
+| **Studio anime** | Créer un projet ou envoyer une consigne de personnage, d’image clé ou d’affiche à l’atelier d’images. À partir de ses propres images, exporter une BD en quatre cases, une bande verticale, une vignette de réaction ou une fiche de personnage (PNG ou JSON V2), dans le navigateur et sans clé de modèle. |
 | **Suivi de production** | Lancer des générations par lots, suivre leur progression, annuler des tâches, reprendre les tâches interrompues prises en charge et relancer des éléments manuellement. |
 
 ### Ateliers d’images et de vidéos
@@ -49,6 +62,7 @@ makivue réunit l’écriture, la création d’images, la gestion des ressource
 | Fonction | Possibilités |
 | --- | --- |
 | **Création d’images indépendante** | Choisir un modèle configuré, une consigne, un format et des références compatibles sans créer de projet de mini-série. |
+| **Consignes pour images et vidéos** | Chaque atelier propose six exemples. Reprendre le texte seul ou appliquer aussi les réglages compatibles ne lance aucune génération. La réécriture et le développement par IA utilisent le modèle de texte ; la suggestion ne remplace le brouillon qu’après confirmation. |
 | **Génération vidéo** | Utiliser texte, images, médias de référence, son natif et images de début/fin selon les capacités du modèle choisi. |
 | **Vidéos thématiques** | Transformer un sujet de voyage, produit, connaissance ou microfiction en script visuel et sonore modifiable ; choisir narration ou ambiance avant de générer un clip. |
 | **Assemblage de clips locaux** | Choisir **2 à 20 vidéos de la galerie de création**, les réordonner ou les retirer, puis assembler jusqu’à **10 minutes** avec FFmpeg. Choisir le format de sortie en conservant le son et en ajoutant des marges si nécessaire. |
@@ -85,7 +99,7 @@ Après le démarrage du serveur local, ouvrez ces chemins dans votre navigateur 
 
 ### Aperçus de styles inclus
 
-Le dépôt contient **306 styles prédéfinis** : **278 aperçus de modèles existants** avec leurs miniatures, et **28 couvertures conceptuelles éditoriales**. Ces couvertures illustrent une direction artistique, sans représenter un résultat généré. Tous les aperçus sont locaux : aucune clé de modèle ni aucun service d’images distant n’est nécessaire pour les afficher.
+Les **351 styles visuels** disposent de **306 aperçus locaux** : 278 images générées par des modèles et 28 couvertures illustrant une direction artistique. Sur les 64 styles d’animation, 45 partagent un aperçu de la même technique. Cet exemple ne représente pas un résultat généré avec le style en question. Aucune clé n’est nécessaire pour le consulter.
 
 | Peinture à l’encre | Cyberpunk | Animation en pâte à modeler | Diorama miniature |
 | :---: | :---: | :---: | :---: |
@@ -216,7 +230,7 @@ Ces exemples publics ouvrent le premier épisode terminé sur le site MakiVue :
 | OpenAI ou fournisseur compatible | Texte et analyse d’images extraites d’une vidéo      | `OPENAI_API_KEY` ; ajoutez `OPENAI_BASE_URL` pour un fournisseur compatible  |
 | Azure OpenAI                     | Texte                                                | `AZURE_OPENAI_TEXT_API_KEY` et `AZURE_OPENAI_TEXT_ENDPOINT`                  |
 | Google Vertex AI                 | Texte Gemini, images Nano Banana et vidéos Veo       | Votre fichier de compte de service ou `NANO_BANANA_SERVICE_ACCOUNT_JSON_B64` |
-| Alibaba DashScope                | Images Qwen et vidéos Wan                            | `DASHSCOPE_API_KEY`                                                          |
+| Alibaba DashScope | Texte Qwen4 Max, images Qwen et vidéos Wan | `DASHSCOPE_API_KEY` ; pour le texte, une clé `QWEN_TEXT_API_KEY` distincte est possible ([configuration](MODEL_CONFIG.md#dashscope)) |
 | Volcengine Ark                   | Vidéos Seedance                                      | `SEEDANCE_API_KEY` et les identifiants de modèles accessibles à votre compte |
 | HiModels, facultatif             | Modèles de texte, d’image et de vidéo pris en charge | `HIMODELS_API_KEY`                                                           |
 
